@@ -1,8 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'models.dart';
-import 'player_setup_screen.dart';
 
 class GameScreen extends StatefulWidget {
   final List<Player> players;
@@ -25,7 +25,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   bool _isSpinning = false;
   bool _gestureInProgress = false;
 
-  Offset? _lastPanPoint;
   DateTime? _lastPanTime;
   double _lastPanAngle = 0.0;
   double _gestureVelocity = 0.0;
@@ -61,6 +60,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   // ─── Tick marks ──────────────────────────────────────────
   double _lastTickAngle = 0.0;
+  // ignore: unused_field
   int _tickCount = 0;
 
   static const double _friction = 0.965;
@@ -193,7 +193,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     if (_isSpinning && _angularVelocity.abs() > 0.5) return;
 
     _gestureInProgress = true;
-    _lastPanPoint = details.localPosition;
     _lastPanTime = DateTime.now();
     _lastPanAngle = _getAngleFromCenter(details.localPosition, wheelCenter);
     _gestureVelocity = 0;
@@ -225,7 +224,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
 
     _lastPanAngle = currentAngle;
-    _lastPanPoint = details.localPosition;
     _lastPanTime = now;
 
     if (mounted) setState(() {});
@@ -432,7 +430,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white12),
               ),
@@ -456,7 +454,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 'ROUND  $_roundNumber',
                 style: TextStyle(
                   fontSize: 10,
-                  color: Colors.white.withOpacity(0.4),
+                  color: Colors.white.withValues(alpha: 0.4),
                   letterSpacing: 3,
                 ),
               ),
@@ -468,7 +466,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white12),
               ),
@@ -497,13 +495,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    player.color.withOpacity(0.15),
-                    player.color.withOpacity(0.05),
+                    player.color.withValues(alpha: 0.15),
+                    player.color.withValues(alpha: 0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(40),
                 border: Border.all(
-                    color: player.color.withOpacity(0.4), width: 1.5),
+                    color: player.color.withValues(alpha: 0.4), width: 1.5),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -517,7 +515,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       color: player.color,
                       boxShadow: [
                         BoxShadow(
-                          color: player.color.withOpacity(0.5),
+                          color: player.color.withValues(alpha: 0.5),
                           blurRadius: 10,
                           spreadRadius: 1,
                         )
@@ -585,7 +583,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         BoxShadow(
                           color: (_currentResult?.primaryColor ??
                                   const Color(0xFFFFD700))
-                              .withOpacity(0.15 * _glowAnim.value),
+                              .withValues(alpha: 0.15 * _glowAnim.value),
                           blurRadius: 60,
                           spreadRadius: 10,
                         ),
@@ -669,7 +667,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               ? []
               : [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.4),
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.4),
                     blurRadius: 20,
                     spreadRadius: 2,
                   )
@@ -715,12 +713,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   EdgeInsets.symmetric(horizontal: isCurrent ? 10 : 6, vertical: 6),
               decoration: BoxDecoration(
                 color: isCurrent
-                    ? player.color.withOpacity(0.2)
-                    : Colors.white.withOpacity(0.05),
+                    ? player.color.withValues(alpha: 0.2)
+                    : Colors.white.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isCurrent
-                      ? player.color.withOpacity(0.6)
+                      ? player.color.withValues(alpha: 0.6)
                       : Colors.transparent,
                   width: 1.5,
                 ),
@@ -765,7 +763,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 // Backdrop
                 Container(
                   color: Colors.black
-                      .withOpacity(0.75 * _resultFade.value),
+                      .withValues(alpha: 0.75 * _resultFade.value),
                 ),
 
                 // Card
@@ -880,7 +878,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: player.color.withOpacity(0.2),
+                          color: player.color.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -998,15 +996,15 @@ class _ResultCardState extends State<_ResultCard>
             end: Alignment.bottomRight,
             colors: [
               const Color(0xFF1A1A35),
-              color.withOpacity(0.15),
+              color.withValues(alpha: 0.15),
               const Color(0xFF0D0D1A),
             ],
           ),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: color.withOpacity(0.5), width: 2),
+          border: Border.all(color: color.withValues(alpha: 0.5), width: 2),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
+              color: color.withValues(alpha: 0.3),
               blurRadius: 40,
               spreadRadius: 5,
             ),
@@ -1040,7 +1038,7 @@ class _ResultCardState extends State<_ResultCard>
                       color: widget.player.color,
                       boxShadow: [
                         BoxShadow(
-                          color: widget.player.color.withOpacity(0.5),
+                          color: widget.player.color.withValues(alpha: 0.5),
                           blurRadius: 12,
                         )
                       ],
@@ -1087,9 +1085,9 @@ class _ResultCardState extends State<_ResultCard>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.2),
+                      color: color.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: color.withOpacity(0.5)),
+                      border: Border.all(color: color.withValues(alpha: 0.5)),
                     ),
                     child: Row(
                       children: [
@@ -1120,7 +1118,7 @@ class _ResultCardState extends State<_ResultCard>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.08),
+                            color: Colors.white.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white24),
                           ),
@@ -1140,7 +1138,7 @@ class _ResultCardState extends State<_ResultCard>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Colors.white24),
                     ),
@@ -1162,7 +1160,7 @@ class _ResultCardState extends State<_ResultCard>
               // Main divider
               Container(
                 height: 1,
-                color: color.withOpacity(0.3),
+                color: color.withValues(alpha: 0.3),
               ),
 
               const SizedBox(height: 24),
@@ -1191,7 +1189,7 @@ class _ResultCardState extends State<_ResultCard>
                     height: 1.3,
                     shadows: [
                       Shadow(
-                        color: color.withOpacity(0.5),
+                        color: color.withValues(alpha: 0.5),
                         blurRadius: 20,
                       ),
                     ],
@@ -1209,12 +1207,12 @@ class _ResultCardState extends State<_ResultCard>
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color, color.withOpacity(0.7)],
+                      colors: [color, color.withValues(alpha: 0.7)],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.4),
+                        color: color.withValues(alpha: 0.4),
                         blurRadius: 20,
                         spreadRadius: 2,
                       )
@@ -1245,7 +1243,7 @@ class _ResultCardState extends State<_ResultCard>
                 'Tap anywhere to dismiss',
                 style: TextStyle(
                   fontSize: 11,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   letterSpacing: 1,
                 ),
               ),
@@ -1283,7 +1281,7 @@ class _WheelPainter extends CustomPainter {
 
     // ── Draw outer shadow
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.6)
+      ..color = Colors.black.withValues(alpha: 0.6)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
     canvas.drawCircle(const Offset(4, 6), radius, shadowPaint);
 
@@ -1308,7 +1306,7 @@ class _WheelPainter extends CustomPainter {
       // Glow for landed segment
       if (isLanded) {
         final glowPaint = Paint()
-          ..color = seg.primaryColor.withOpacity(0.5)
+          ..color = seg.primaryColor.withValues(alpha: 0.5)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
         canvas.drawArc(
           Rect.fromCircle(center: Offset.zero, radius: radius + 8),
@@ -1329,7 +1327,7 @@ class _WheelPainter extends CustomPainter {
 
       // Highlight edge (top bright line)
       final highlightPaint = Paint()
-        ..color = Colors.white.withOpacity(0.15)
+        ..color = Colors.white.withValues(alpha: 0.15)
         ..style = PaintingStyle.fill;
       canvas.drawArc(
         Rect.fromCircle(center: Offset.zero, radius: radius),
@@ -1341,7 +1339,7 @@ class _WheelPainter extends CustomPainter {
 
       // ── Dividing lines
       final linePaint = Paint()
-        ..color = Colors.black.withOpacity(0.5)
+        ..color = Colors.black.withValues(alpha: 0.5)
         ..strokeWidth = 2.5
         ..style = PaintingStyle.stroke;
 
@@ -1351,7 +1349,7 @@ class _WheelPainter extends CustomPainter {
 
       // White divider inner glow
       final whiteLine = Paint()
-        ..color = Colors.white.withOpacity(0.2)
+        ..color = Colors.white.withValues(alpha: 0.2)
         ..strokeWidth = 1.0
         ..style = PaintingStyle.stroke;
       canvas.drawLine(Offset.zero, Offset(lineX, lineY), whiteLine);
@@ -1386,11 +1384,11 @@ class _WheelPainter extends CustomPainter {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w900,
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
             letterSpacing: 1.5,
             shadows: [
               Shadow(
-                color: Colors.black.withOpacity(0.8),
+                color: Colors.black.withValues(alpha: 0.8),
                 blurRadius: 4,
               ),
             ],
@@ -1424,7 +1422,7 @@ class _WheelPainter extends CustomPainter {
 
     // Rim inner shadow
     final rimShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3)
+      ..color = Colors.black.withValues(alpha: 0.3)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawCircle(Offset.zero, radius - 6, rimShadow);
@@ -1435,7 +1433,7 @@ class _WheelPainter extends CustomPainter {
       const Offset(2, 3),
       radius * 0.18,
       Paint()
-        ..color = Colors.black.withOpacity(0.5)
+        ..color = Colors.black.withValues(alpha: 0.5)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
 
@@ -1457,7 +1455,7 @@ class _WheelPainter extends CustomPainter {
       Offset.zero,
       radius * 0.18,
       Paint()
-        ..color = const Color(0xFFFFD700).withOpacity(0.7)
+        ..color = const Color(0xFFFFD700).withValues(alpha: 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3,
     );
@@ -1467,7 +1465,7 @@ class _WheelPainter extends CustomPainter {
       Offset.zero,
       radius * 0.12,
       Paint()
-        ..color = Colors.black.withOpacity(0.4)
+        ..color = Colors.black.withValues(alpha: 0.4)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
@@ -1476,7 +1474,7 @@ class _WheelPainter extends CustomPainter {
     canvas.drawCircle(
       const Offset(-3, -3),
       radius * 0.05,
-      Paint()..color = Colors.white.withOpacity(0.25),
+      Paint()..color = Colors.white.withValues(alpha: 0.25),
     );
 
     canvas.restore();
@@ -1531,7 +1529,7 @@ class _ArrowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Drop shadow
     final shadow = Paint()
-      ..color = Colors.black.withOpacity(0.5)
+      ..color = Colors.black.withValues(alpha: 0.5)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     final shadowPath = Path()
       ..moveTo(size.width / 2 - 12, 4)
@@ -1562,7 +1560,7 @@ class _ArrowPainter extends CustomPainter {
     canvas.drawPath(
       arrowPath,
       Paint()
-        ..color = Colors.white.withOpacity(0.3)
+        ..color = Colors.white.withValues(alpha: 0.3)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
@@ -1570,7 +1568,7 @@ class _ArrowPainter extends CustomPainter {
     // Arrow top circle
     final circlePaint = Paint()
       ..shader = RadialGradient(
-        colors: [Colors.white.withOpacity(0.8), Colors.transparent],
+        colors: [Colors.white.withValues(alpha: 0.8), Colors.transparent],
       ).createShader(
           Rect.fromCircle(center: Offset(size.width / 2, 0), radius: 8));
     canvas.drawCircle(Offset(size.width / 2, 0), 8, circlePaint);
@@ -1612,7 +1610,7 @@ class _BackgroundPainter extends CustomPainter {
         radius: 0.8,
         colors: [
           (currentSegment?.glowColor ?? const Color(0xFFFFD700))
-              .withOpacity(0.06 * glowIntensity),
+              .withValues(alpha: 0.06 * glowIntensity),
           Colors.transparent,
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -1621,7 +1619,7 @@ class _BackgroundPainter extends CustomPainter {
 
     // Grid dots
     final dotPaint = Paint()
-      ..color = Colors.white.withOpacity(0.025);
+      ..color = Colors.white.withValues(alpha: 0.025);
     const spacing = 32.0;
     for (double x = 0; x < size.width; x += spacing) {
       for (double y = 0; y < size.height; y += spacing) {
@@ -1671,7 +1669,7 @@ class _ConfettiPainter extends CustomPainter {
       if (y > size.height + 20) continue;
 
       final opacity = (1.0 - (progress * 1.5).clamp(0.0, 1.0)).clamp(0.0, 1.0);
-      final paint = Paint()..color = p.color.withOpacity(opacity);
+      final paint = Paint()..color = p.color.withValues(alpha: opacity);
 
       canvas.save();
       canvas.translate(x, y);
